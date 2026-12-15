@@ -1,0 +1,6 @@
+{
+  "name": "context-switching-game",
+  "private": true,
+  "description": "Une chose à la fois : jeu d'atelier sur le coût du changement de contexte",
+  "scripts": { "test": "node --test" }
+}
