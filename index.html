@@ -632,7 +632,7 @@ function joinMsg(t){$('#jm').hidden=!t;$('#jm').textContent=t||''}
 async function openRoom(c){
   leaveRoom();code=c;mode='team';res=[];
   $('#jt').textContent='Salle '+fcode(c);$('#jf').hidden=true;joinMsg('Connexion à la salle…');show('join',-1);
-  try{await fbInit()}catch(e){joinMsg('Connexion impossible. Vérifiez votre réseau, ou jouez seul depuis l\'accueil.');return}
+  try{await fbInit()}catch(e){joinMsg('Service temps réel injoignable : vérifiez votre réseau (le VPN de l\'entreprise peut le bloquer) ou ouvrez le jeu depuis votre téléphone. Vous pouvez aussi jouer seul depuis l\'accueil.');return}
   let first=true;
   unsub=fb.D.onValue(rref(),snap=>{
     if(code!==c)return;
