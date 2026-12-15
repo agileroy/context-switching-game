@@ -26,6 +26,10 @@ Jouer : **https://agileroy.github.io/context-switching-game/**
 3. **1 min** : quand tout le monde a terminé, cliquer sur « Révéler les résultats de l'équipe ».
 4. **6 min** : débrief avec le nuage de points et les questions proposées, conclure sur une action concrète.
 
+## Tuto vidéo
+
+Un tuto vidéo de 1 min 25, avec sous-titres, est intégré à l'accueil (`video/`) : le principe, les trois manches jouées, les résultats, le débrief et l'atelier en équipe.
+
 ## Technique
 
 Un seul fichier `index.html`, sans build. Le mode équipe utilise Firebase Realtime Database (connexion anonyme), chargé depuis le CDN de Firebase uniquement quand on crée ou rejoint une salle.
