@@ -24,6 +24,11 @@ jobs:
           node-version: 22
       - name: Tests
         run: npm test
+      - name: Tests du mode équipe (navigateur, faux Firebase)
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run test:e2e
       - name: Préparer le site
         run: mkdir _site && cp index.html core.js _site/ && cp -r video fonts _site/
       - uses: actions/configure-pages@v5
