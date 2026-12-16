@@ -397,7 +397,7 @@ const TIPS=[
 ];
 // Ces clés ne sont pas secrètes : la sécurité repose sur les règles de la base (dépôt wip-limit-game, section csRooms)
 const CFG={apiKey:'AIzaSyBEt3wbzx8Dy88rsY13MmZmPfHQA4vwXe4',authDomain:'limit-wip-vleroy.firebaseapp.com',databaseURL:'https://limit-wip-vleroy-default-rtdb.europe-west1.firebasedatabase.app',projectId:'limit-wip-vleroy',storageBucket:'limit-wip-vleroy.firebasestorage.app',messagingSenderId:'413880351970',appId:'1:413880351970:web:c47cb90b74cee7fefd72bb'};
-const FBV='11.10.0';
+const FBV='13.5.1';
 const VIEWS=['home','join','host','brief','play','wait','res'];
 const inp=$('#in'),pin=$('#pin');
 let res=[],cur=0,g=null,raf=0,mode='solo',view='home';
@@ -613,6 +613,23 @@ async function fbInit(){
   fb={D,db,uid:user.uid};return fb;
 }
 const rref=p=>fb.D.ref(fb.db,'csRooms/'+code+(p?'/'+p:''));
+/* Ménage : l'appareil de l'animateur garde ses codes de salle et efface celles de plus de 30 jours.
+   Firebase n'est chargé que si cet appareil a déjà créé une salle (rien ne change pour un joueur solo). */
+const MY='cs-my-rooms';
+const myRooms=()=>{try{const l=JSON.parse(localStorage.getItem(MY)||'[]');return Array.isArray(l)?l.filter(x=>typeof x==='string'):[]}catch(e){return []}};
+const saveRooms=l=>{try{localStorage.setItem(MY,JSON.stringify(l))}catch(e){}};
+const rememberRoom=c=>{const l=myRooms();if(!l.includes(c))saveRooms([...l,c])};
+async function sweepMine(){
+  const l=myRooms();if(!l.length)return;
+  try{
+    await fbInit();
+    const at={};
+    for(const c of l){const s=await fb.D.get(fb.D.ref(fb.db,'csRooms/'+c));const v=s.val();at[c]=v&&v.facilitator?(typeof v.createdAt==='number'?v.createdAt:0):null}
+    const {drop,forget}=CS.expiredRooms(at,Date.now());
+    await Promise.all(drop.map(c=>fb.D.remove(fb.D.ref(fb.db,'csRooms/'+c)).catch(()=>{})));
+    if(forget.length)saveRooms(myRooms().filter(c=>!forget.includes(c)));
+  }catch(e){/* hors ligne ou refusé : on réessaiera à la prochaine visite */}
+}
 const roomUrl=c=>location.origin+location.pathname+'#/r/'+c;
 
 async function createRoom(){
@@ -623,7 +640,7 @@ async function createRoom(){
     for(let i=0;i<6;i++){
       let c='';for(let j=0;j<4;j++)c+=L[Math.floor(Math.random()*L.length)];c+=10+Math.floor(Math.random()*90);
       code=c;
-      try{await fb.D.set(rref('facilitator'),fb.uid);await fb.D.set(rref('createdAt'),Date.now());location.hash='#/r/'+c;b.disabled=false;m.hidden=true;return}catch(e){}
+      try{await fb.D.set(rref('facilitator'),fb.uid);await fb.D.set(rref('createdAt'),Date.now());rememberRoom(c);location.hash='#/r/'+c;b.disabled=false;m.hidden=true;return}catch(e){}
     }
     throw new Error('codes');
   }catch(e){m.textContent='Impossible de créer la salle. Vérifiez votre connexion, ou jouez seul.';b.disabled=false}
@@ -753,6 +770,7 @@ document.addEventListener('keydown',e=>{if(view!=='res'||$('#dnav').hidden||/INP
 $('#themeBtn').addEventListener('click',()=>{const r=document.documentElement,c=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}drawDots()});
 window.addEventListener('hashchange',route);
 route();
+setTimeout(sweepMine,2000);
 }
 </script>
 </body>
