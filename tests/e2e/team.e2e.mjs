@@ -39,7 +39,6 @@ before(async () => {
   browser = await chromium.launch();
   ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await ctx.route('**/firebasejs/**', (r) => r.fulfill({ path: FAKE, contentType: 'text/javascript' }));
-  await ctx.route('https://cdn.jsdelivr.net/**', (r) => r.abort());
 });
 after(async () => { await browser?.close(); server?.close(); });
 
@@ -72,6 +71,7 @@ test("créer la salle, jouer à deux, révéler : chacun voit les résultats de 
   const code = (await textOf(host, '#hc')).replace(/\W/g, '');
   assert.match(code, /^[A-Z]{4}\d{2}$/);
   assert.equal(await host.locator('#reveal').isDisabled(), true);
+  await host.waitForSelector('#qr svg');
 
   const players = [];
   for (const name of ['Léa', 'Hugo']) {
@@ -108,6 +108,8 @@ test("créer la salle, jouer à deux, révéler : chacun voit les résultats de 
 
   await host.locator('#reveal').click();
   await host.waitForFunction(() => !document.querySelector('#v-res').hidden);
+  assert.equal(await host.locator('#tcopy').isVisible(), true);
+  assert.equal(await players[0].locator('#tcopy').isVisible(), false);
   for (const p of players) await p.waitForFunction(() => !document.querySelector('#v-res').hidden);
   assert.equal(db.csRooms[code].revealed ?? true, true);
   assert.deepEqual(errors, []);

@@ -31,5 +31,13 @@ const teamStats=list=>({
   s:list.filter(p=>p.r[2].total>p.r[1].total).length,
   d:med(list.map(p=>p.r[2].total-p.r[1].total))
 });
-globalThis.CS={P,R,fmt,num,avg,med,esc,fcode,ncode,seq,withLead,judge,finishedPlayers,teamStats};
+// Synthèse de l'équipe à coller (compte rendu, canal d'équipe) : médianes des participants qui ont fini les trois manches
+const teamSummary=(list,all=list.length)=>{
+  const n=list.length;if(!n)return '';
+  const {st,a,s,d}=teamStats(list);
+  return [`Une chose à la fois · résultats de l'équipe (${n} participant${n>1?'s':''}${all>n?` sur ${all}`:''}, médianes)`,
+    ...st.map((x,k)=>`Manche ${k+1} (${R[k].name}) : ${fmt(x.total)} au total, client A livré à ${fmt(x.done[0])}, délai moyen d'un client ${fmt(x.lead)}, ${num(x.err)} erreur${x.err>1?'s':''}`+(k===2?`, ${num(x.pings)} message${x.pings>1?'s':''} traité${x.pings>1?'s':''}`:'')),
+    `${a} sur ${n} ${a>1?'ont':'a'} livré le client A plus tôt en focus ; ${s} sur ${n} ${s>1?'ont été ralentis':'a été ralenti'} par les interruptions (${d>=0?'+':'−'}${fmt(Math.abs(d))} en médiane).`].join('\n');
+};
+globalThis.CS={teamSummary,P,R,fmt,num,avg,med,esc,fcode,ncode,seq,withLead,judge,finishedPlayers,teamStats};
 })();

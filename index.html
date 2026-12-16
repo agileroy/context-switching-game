@@ -364,6 +364,7 @@ details ol{padding-left:22px}details li{margin:6px 0}
   <div class="row">
     <button class="btn alt" id="back" hidden>Retour au suivi de la salle</button>
     <button class="btn" id="copy">Copier mes résultats</button>
+    <button class="btn" id="tcopy" hidden>Copier la synthèse de l'équipe</button>
     <button class="btn alt" id="again">Rejouer seul</button>
   </div>
 </section>
@@ -523,7 +524,7 @@ function teamResults(force){
   const key=list.length+'/'+all;
   if(view==='res'&&!force&&key===lastKey){if((room.q||0)!==dq)renderDeb(room.q||0,true);return}
   lastKey=key;
-  $('#teamSec').hidden=false;$('#back').hidden=!host;$('#copy').hidden=host||res.length<3;
+  $('#teamSec').hidden=false;$('#back').hidden=!host;$('#copy').hidden=host||res.length<3;$('#tcopy').hidden=!host||!list.length;
   const n=list.length;
   if(!n){dctx=null;$('#tt').textContent="Personne n'a encore terminé.";$('#tl').textContent='Les résultats apparaîtront dès qu\'un participant aura fini les trois manches.';$('#tn').textContent='';$('#tfigs').innerHTML='';$('#tlanes').innerHTML='';dotsData=null;drawDots()}
   else{
@@ -696,7 +697,7 @@ function renderHost(){
 function drawQR(){
   const el=$('#qr'),url=roomUrl(code),draw=()=>{try{const q=qrcode(0,'M');q.addData(url);q.make();el.innerHTML=q.createSvgTag(6,0);el.dataset.c=code}catch(e){}};
   if(window.qrcode)return draw();
-  const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.onload=draw;document.head.appendChild(s);
+  const s=document.createElement('script');s.src='vendor/qrcode.js';s.onload=draw;document.head.appendChild(s);
 }
 async function reveal(){
   if(!room.revealed){try{await fb.D.set(rref('revealed'),true)}catch(e){$('#rn').textContent='La révélation a échoué. Réessayez.';return}}
@@ -728,6 +729,7 @@ $('#wr').addEventListener('click',retrySave);
 $('#start').addEventListener('click',()=>start(cur));
 $('#restart').addEventListener('click',()=>start(g.r));
 $('#again').addEventListener('click',()=>{leaveRoom();if(location.hash)history.replaceState(null,'',location.pathname+location.search);mode='solo';res=[];brief(0)});
+$('#tcopy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(CS.teamSummary(finishedPlayers(),Object.keys((room&&room.players)||{}).length));b.textContent='Copié !'}catch(_){b.textContent='Copie impossible ici'}setTimeout(()=>b.textContent="Copier la synthèse de l'équipe",1800)});
 $('#copy').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(copyText());b.textContent='Copié !'}catch(_){b.textContent='Copie impossible ici'}setTimeout(()=>b.textContent='Copier mes résultats',1800)});
 inp.addEventListener('input',()=>check(false));
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check(true)}});

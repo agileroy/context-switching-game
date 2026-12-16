@@ -30,6 +30,10 @@ Jouer : **https://agileroy.github.io/context-switching-game/**
 
 Un tuto vidéo de 1 min 25, avec sous-titres, est intégré à l'accueil (`video/`) : le principe, les trois manches jouées, les résultats, le débrief et l'atelier en équipe.
 
+## Pour l'animateur
+
+Après la révélation, **« Copier la synthèse de l'équipe »** copie un résumé prêt à coller (médianes par manche, client A, délai moyen, erreurs, messages, et les deux constats du débrief). Le QR code de la salle est généré localement (`vendor/qrcode.js`, licence MIT), sans appel à un service externe : il s'affiche même derrière un VPN d'entreprise.
+
 ## Technique
 
 Une page `index.html` et son cœur `core.js` (données des projets, ordre des cases, saisie, calculs des résultats et des médianes d'équipe), sans build. `npm test` teste ce cœur (`tests/core.test.mjs`). `npm run test:e2e` joue le mode équipe de bout en bout dans Chromium (Playwright), avec un faux SDK Firebase partagé entre les onglets (`tests/e2e/`) : un animateur crée la salle, deux participants jouent les trois manches, l'animateur révèle ; plus la salle inconnue et le retrait d'un participant. Le workflow lance les deux avant chaque publication. Le mode équipe utilise Firebase Realtime Database (connexion anonyme), chargé depuis le CDN de Firebase uniquement quand on crée ou rejoint une salle.

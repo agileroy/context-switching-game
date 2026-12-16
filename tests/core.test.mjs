@@ -91,5 +91,22 @@ test('la page charge le cœur avant son script, et la publication le copie', () 
   assert.ok(page.indexOf('<script src="core.js"></script>') < page.indexOf('=CS;'));
   const wf = readFileSync(new URL('../.github/workflows/' + 'deploy.yml', import.meta.url), 'utf8');
   assert.match(wf, /core\.js/);
+  assert.match(wf, /vendor/);
+  assert.ok(existsSync(new URL('../vendor/qrcode.js', import.meta.url)));
+  assert.ok(!page.includes('cdn.jsdelivr.net'));
   for (const f of ['mp4', 'jpg', 'vtt']) assert.ok(existsSync(new URL(`../video/tuto.${f}`, import.meta.url)));
+});
+
+test("synthèse de l'équipe à copier : médianes par manche et constats", () => {
+  const list = CS.finishedPlayers({
+    a: player('Léa', [round(10000, [8000, 9000, 10000], 2), round(6000, [2000, 4000, 6000]), round(9000, [3000, 6000, 9000])]),
+    b: player('Hugo', [round(12000, [10000, 11000, 12000], 1), round(7000, [3000, 5000, 7000]), round(6500, [2500, 4500, 6500])]),
+  });
+  const text = CS.teamSummary(list, 3);
+  const lines = text.split('\n');
+  assert.equal(lines[0], "Une chose à la fois · résultats de l'équipe (2 participants sur 3, médianes)");
+  assert.equal(lines.length, 5);
+  assert.match(lines[1], /^Manche 1 .*: 11,0 s au total, client A livré à 9,0 s/);
+  assert.match(lines[4], /^2 sur 2 ont livré le client A plus tôt en focus ; 1 sur 2 a été ralenti/);
+  assert.equal(CS.teamSummary([]), '');
 });
