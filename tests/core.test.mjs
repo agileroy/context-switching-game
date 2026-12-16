@@ -110,3 +110,12 @@ test("synthèse de l'équipe à copier : médianes par manche et constats", () =
   assert.match(lines[4], /^2 sur 2 ont livré le client A plus tôt en focus ; 1 sur 2 a été ralenti/);
   assert.equal(CS.teamSummary([]), '');
 });
+
+test('expiration : salles de plus de 30 jours à effacer, salles disparues à oublier', () => {
+  const J = (x) => JSON.parse(JSON.stringify(x));
+  const now = 1_800_000_000_000, old = now - CS.TTL - 1, recent = now - CS.TTL + 60_000;
+  assert.deepEqual(J(CS.expiredRooms({ AAAA11: old, BBBB22: recent, CCCC33: null }, now)), { drop: ['AAAA11'], forget: ['AAAA11', 'CCCC33'] });
+  assert.deepEqual(J(CS.expiredRooms({ AAAA11: recent }, now)), { drop: [], forget: [] });
+  assert.deepEqual(J(CS.expiredRooms(null, now)), { drop: [], forget: [] });
+  assert.equal(CS.TTL, 30 * 24 * 3600 * 1000);
+});

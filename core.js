@@ -39,5 +39,9 @@ const teamSummary=(list,all=list.length)=>{
     ...st.map((x,k)=>`Manche ${k+1} (${R[k].name}) : ${fmt(x.total)} au total, client A livré à ${fmt(x.done[0])}, délai moyen d'un client ${fmt(x.lead)}, ${num(x.err)} erreur${x.err>1?'s':''}`+(k===2?`, ${num(x.pings)} message${x.pings>1?'s':''} traité${x.pings>1?'s':''}`:'')),
     `${a} sur ${n} ${a>1?'ont':'a'} livré le client A plus tôt en focus ; ${s} sur ${n} ${s>1?'ont été ralentis':'a été ralenti'} par les interruptions (${d>=0?'+':'−'}${fmt(Math.abs(d))} en médiane).`].join('\n');
 };
-globalThis.CS={teamSummary,P,R,fmt,num,avg,med,esc,fcode,ncode,seq,withLead,judge,finishedPlayers,teamStats};
+// Expiration : une salle s'efface 30 jours après sa création (règles du dépôt wip-limit-game, section csRooms).
+// À partir des dates de création des salles de l'appareil (null : salle disparue) : drop = à effacer, forget = à oublier.
+const TTL=30*24*3600*1000;
+const expiredRooms=(createdAt,now)=>{const drop=[],forget=[];for(const [c,at] of Object.entries(createdAt||{})){if(at===null)forget.push(c);else if(at<now-TTL){drop.push(c);forget.push(c)}}return {drop,forget}};
+globalThis.CS={TTL,expiredRooms,teamSummary,P,R,fmt,num,avg,med,esc,fcode,ncode,seq,withLead,judge,finishedPlayers,teamStats};
 })();

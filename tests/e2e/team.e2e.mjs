@@ -134,3 +134,25 @@ test("l'animateur peut retirer un participant", async () => {
   assert.deepEqual(errors, []);
   await host.close(); await p.close();
 });
+
+test("ménage : les salles de cet appareil de plus de 30 jours sont effacées, les autres restent", async () => {
+  const errors = [];
+  const p = await newPage(errors);
+  await p.goto(url);
+  // Une salle ancienne et une récente créées par cet appareil, plus une salle d'un autre animateur.
+  const old = Date.now() - 31 * 24 * 3600 * 1000;
+  await p.evaluate(({ old }) => {
+    const db = JSON.parse(localStorage.getItem('fakefb-db') || '{}');
+    db.csRooms = { ...(db.csRooms || {}), OLDA11: { facilitator: 'x', createdAt: old }, NEWB22: { facilitator: 'x', createdAt: Date.now() }, AUTR33: { facilitator: 'y', createdAt: old } };
+    localStorage.setItem('fakefb-db', JSON.stringify(db));
+    localStorage.setItem('cs-my-rooms', JSON.stringify(['OLDA11', 'NEWB22', 'GONE44']));
+  }, { old });
+  await p.reload();
+  await p.waitForFunction(() => !JSON.parse(localStorage.getItem('fakefb-db')).csRooms?.OLDA11, null, { timeout: 10_000 });
+  const state = await p.evaluate(() => ({ rooms: Object.keys(JSON.parse(localStorage.getItem('fakefb-db')).csRooms || {}), mine: JSON.parse(localStorage.getItem('cs-my-rooms')) }));
+  assert.ok(state.rooms.includes('NEWB22'), 'salle récente gardée');
+  assert.ok(state.rooms.includes('AUTR33'), 'salle inconnue de cet appareil non touchée');
+  assert.deepEqual(state.mine, ['NEWB22'], 'salle effacée et salle disparue oubliées');
+  assert.deepEqual(errors, []);
+  await p.close();
+});
